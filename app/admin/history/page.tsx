@@ -4,8 +4,9 @@ import { useState } from "react"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Search, Clock } from "lucide-react"
+import { Search, Clock, User } from "lucide-react"
 import { mockActionHistory, getActionTypeColor, getActionTypeLabel, type ActionType } from "@/lib/mock-data"
 
 export default function HistoryPage() {
@@ -23,21 +24,20 @@ export default function HistoryPage() {
     return matchesSearch && matchesType
   })
 
-  // Sort by timestamp descending (most recent first)
   const sortedHistory = [...filteredHistory].sort(
     (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
   )
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold">Historial de Acciones</h1>
+        <h1 className="text-3xl font-bold gradient-text">Historial de Acciones</h1>
         <p className="text-muted-foreground">Registro completo de todas las actividades del sistema</p>
       </div>
 
       {/* Filters */}
-      <Card>
+      <Card className="card-gradient">
         <CardHeader>
           <CardTitle>Filtros</CardTitle>
           <CardDescription>Busca y filtra acciones por diferentes criterios</CardDescription>
@@ -65,6 +65,7 @@ export default function HistoryPage() {
                 <SelectItem value="service_renewed">Servicio Renovado</SelectItem>
                 <SelectItem value="service_suspended">Servicio Suspendido</SelectItem>
                 <SelectItem value="login">Inicio de Sesión</SelectItem>
+                <SelectItem value="logout">Cierre de Sesión</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -72,7 +73,7 @@ export default function HistoryPage() {
       </Card>
 
       {/* Results count */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between px-2">
         <p className="text-sm text-muted-foreground">
           Mostrando {sortedHistory.length} de {mockActionHistory.length} acciones
         </p>
@@ -81,7 +82,7 @@ export default function HistoryPage() {
       {/* History Timeline */}
       <div className="space-y-4">
         {sortedHistory.length === 0 ? (
-          <Card>
+          <Card className="card-gradient">
             <CardContent className="py-12 text-center text-muted-foreground">No se encontraron acciones</CardContent>
           </Card>
         ) : (
@@ -91,11 +92,11 @@ export default function HistoryPage() {
               index === 0 || new Date(sortedHistory[index - 1].timestamp).toDateString() !== date.toDateString()
 
             return (
-              <div key={action.id}>
+              <div key={action.id} className="animate-slide-in" style={{ animationDelay: `${index * 0.05}s` }}>
                 {showDateHeader && (
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="h-px flex-1 bg-border" />
-                    <p className="text-sm font-medium text-muted-foreground">
+                    <div className="h-px flex-1 bg-gradient-to-r from-transparent via-border to-transparent" />
+                    <p className="text-sm font-medium text-muted-foreground px-4 py-2 bg-muted rounded-full">
                       {date.toLocaleDateString("es-ES", {
                         weekday: "long",
                         year: "numeric",
@@ -103,16 +104,23 @@ export default function HistoryPage() {
                         day: "numeric",
                       })}
                     </p>
-                    <div className="h-px flex-1 bg-border" />
+                    <div className="h-px flex-1 bg-gradient-to-r from-border via-border to-transparent" />
                   </div>
                 )}
 
-                <Card>
+                <Card className="card-hover gradient-border">
                   <CardContent className="p-6">
                     <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-                      <div className="flex-1 space-y-2">
+                      {/* Avatar del usuario */}
+                      <Avatar className="h-12 w-12 border-2 border-primary/20 shadow-glow flex-shrink-0">
+                        <AvatarFallback className="text-sm font-bold bg-gradient-to-br from-primary to-primary/50">
+                          <User className="h-5 w-5" />
+                        </AvatarFallback>
+                      </Avatar>
+
+                      <div className="flex-1 space-y-3">
                         <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant="outline" className={getActionTypeColor(action.type)}>
+                          <Badge variant="outline" className={`${getActionTypeColor(action.type)} animate-pulse-glow`}>
                             {getActionTypeLabel(action.type)}
                           </Badge>
                           <div className="flex items-center gap-1 text-sm text-muted-foreground">
@@ -126,11 +134,18 @@ export default function HistoryPage() {
                           </div>
                         </div>
 
-                        <p className="font-medium">{action.description}</p>
+                        <p className="font-medium text-lg">{action.description}</p>
 
-                        {action.details && <p className="text-sm text-muted-foreground">{action.details}</p>}
+                        {action.details && (
+                          <p className="text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg border border-border/50">
+                            {action.details}
+                          </p>
+                        )}
 
-                        <p className="text-xs text-muted-foreground">Usuario: {action.user}</p>
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <User className="h-3 w-3" />
+                          <span className="font-medium">{action.user}</span>
+                        </div>
                       </div>
                     </div>
                   </CardContent>

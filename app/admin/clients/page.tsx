@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Empty } from "@/components/ui/empty"
@@ -90,6 +91,7 @@ export default function ClientsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="min-w-[80px]">Avatar</TableHead>
                   <TableHead className="min-w-[200px]">Cliente</TableHead>
                   <TableHead className="min-w-[200px]">Contacto</TableHead>
                   <TableHead className="min-w-[120px]">Plan</TableHead>
@@ -102,7 +104,7 @@ export default function ClientsPage() {
               <TableBody>
                 {filteredClients.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="p-0">
+                    <TableCell colSpan={8} className="p-0">
                       <Empty
                         icon={Search}
                         title="No se encontraron clientes"
@@ -125,6 +127,18 @@ export default function ClientsPage() {
                       className="animate-fade-in hover:bg-accent/50 transition-colors"
                       style={{ animationDelay: `${index * 0.05}s` }}
                     >
+                      <TableCell>
+                        <Avatar className="h-10 w-10 border-2 border-primary/20 hover:scale-110 transition-transform duration-300">
+                          <AvatarImage src={client.avatar || "/placeholder.svg"} alt={client.name} />
+                          <AvatarFallback className="text-xs font-bold bg-gradient-to-br from-primary to-primary/50">
+                            {client.name
+                              .split(" ")
+                              .map((n) => n[0])
+                              .join("")
+                              .toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                      </TableCell>
                       <TableCell>
                         <div>
                           <p className="font-medium text-sm sm:text-base">{client.name}</p>

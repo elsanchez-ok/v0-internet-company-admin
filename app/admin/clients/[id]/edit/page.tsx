@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useState, useRef } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { ArrowLeft, Save, Upload } from "lucide-react"
+import { ArrowLeft, Save, Upload, X } from "lucide-react"
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
 import { mockClients } from "@/lib/mock-data"
@@ -32,6 +32,7 @@ export default function EditClientPage() {
   const params = useParams()
   const router = useRouter()
   const { toast } = useToast()
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const id = params?.id as string
   const client = mockClients.find((c) => c.id === id)
 
@@ -48,19 +49,40 @@ export default function EditClientPage() {
 
   if (!client) {
     return (
-      <div className="text-center py-12">
+      <div className="text-center py-12 animate-fade-in">
         <h2 className="text-2xl font-bold mb-2">Cliente no encontrado</h2>
         <p className="text-muted-foreground mb-6">El cliente que buscas no existe en el sistema.</p>
-        <Button asChild>
+        <Button asChild className="gradient-animated">
           <Link href="/admin/clients">Volver a Clientes</Link>
         </Button>
       </div>
     )
   }
 
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        const result = reader.result as string
+        setFormData((prev) => ({ ...prev, avatar: result }))
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
+  const handleRemoveImage = () => {
+    setFormData((prev) => ({ ...prev, avatar: "" }))
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ""
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
+
+    console.log("[v0] Actualizando cliente:", { id, ...formData })
 
     setTimeout(() => {
       toast({
@@ -103,13 +125,44 @@ export default function EditClientPage() {
                   {formData.name
                     .split(" ")
                     .map((n) => n[0])
-                    .join("")}
+                    .join("")
+                    .toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <Button type="button" variant="outline" size="sm" className="hover-lift bg-transparent">
-                <Upload className="h-4 w-4 mr-2" />
-                Cambiar Foto
-              </Button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                className="hidden"
+                disabled={isLoading}
+              />
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isLoading}
+                  className="hover-lift"
+                >
+                  <Upload className="h-4 w-4 mr-2" />
+                  Cambiar Foto
+                </Button>
+                {formData.avatar && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleRemoveImage}
+                    disabled={isLoading}
+                    className="hover-lift text-destructive bg-transparent"
+                  >
+                    <X className="h-4 w-4 mr-2" />
+                    Eliminar
+                  </Button>
+                )}
+              </div>
             </CardContent>
           </Card>
 
@@ -205,7 +258,7 @@ export default function EditClientPage() {
           </Card>
 
           <div className="flex gap-4">
-            <Button type="submit" disabled={isLoading} className="flex-1 sm:flex-initial hover-lift">
+            <Button type="submit" disabled={isLoading} className="flex-1 sm:flex-initial gradient-animated hover-lift">
               <Save className="h-4 w-4 mr-2" />
               {isLoading ? "Guardando..." : "Guardar Cambios"}
             </Button>
