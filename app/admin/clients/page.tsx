@@ -27,14 +27,14 @@ export default function ClientsPage() {
   })
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6 animate-fade-in">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Gestión de Clientes</h1>
-          <p className="text-muted-foreground">Administra todos los clientes del sistema</p>
+          <h1 className="text-2xl sm:text-3xl font-bold gradient-text">Gestión de Clientes</h1>
+          <p className="text-sm sm:text-base text-muted-foreground">Administra todos los clientes del sistema</p>
         </div>
-        <Button asChild>
+        <Button asChild className="w-full sm:w-auto gradient-animated text-white">
           <Link href="/admin/clients/new">
             <UserPlus className="h-4 w-4 mr-2" />
             Nuevo Cliente
@@ -43,10 +43,12 @@ export default function ClientsPage() {
       </div>
 
       {/* Filters */}
-      <Card>
+      <Card className="card-hover gradient-border">
         <CardHeader>
-          <CardTitle>Filtros</CardTitle>
-          <CardDescription>Busca y filtra clientes por diferentes criterios</CardDescription>
+          <CardTitle className="text-lg sm:text-xl">Filtros</CardTitle>
+          <CardDescription className="text-xs sm:text-sm">
+            Busca y filtra clientes por diferentes criterios
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col sm:flex-row gap-4">
@@ -75,26 +77,25 @@ export default function ClientsPage() {
       </Card>
 
       {/* Results count */}
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
+      <div className="flex items-center justify-between px-2">
+        <p className="text-xs sm:text-sm text-muted-foreground">
           Mostrando {filteredClients.length} de {mockClients.length} clientes
         </p>
       </div>
 
-      {/* Clients Table */}
-      <Card>
+      <Card className="card-hover gradient-border">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Cliente</TableHead>
-                  <TableHead>Contacto</TableHead>
-                  <TableHead>Plan</TableHead>
-                  <TableHead>Mensualidad</TableHead>
-                  <TableHead>Vencimiento</TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead className="text-right">Acciones</TableHead>
+                  <TableHead className="min-w-[200px]">Cliente</TableHead>
+                  <TableHead className="min-w-[200px]">Contacto</TableHead>
+                  <TableHead className="min-w-[120px]">Plan</TableHead>
+                  <TableHead className="min-w-[100px]">Mensualidad</TableHead>
+                  <TableHead className="min-w-[120px]">Vencimiento</TableHead>
+                  <TableHead className="min-w-[100px]">Estado</TableHead>
+                  <TableHead className="text-right min-w-[80px]">Acciones</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -105,42 +106,53 @@ export default function ClientsPage() {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filteredClients.map((client) => (
-                    <TableRow key={client.id}>
+                  filteredClients.map((client, index) => (
+                    <TableRow
+                      key={client.id}
+                      className="animate-fade-in hover:bg-accent/50 transition-colors"
+                      style={{ animationDelay: `${index * 0.05}s` }}
+                    >
                       <TableCell>
                         <div>
-                          <p className="font-medium">{client.name}</p>
-                          <p className="text-sm text-muted-foreground">{client.address}</p>
+                          <p className="font-medium text-sm sm:text-base">{client.name}</p>
+                          <p className="text-xs sm:text-sm text-muted-foreground">{client.address}</p>
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="space-y-1">
-                          <div className="flex items-center gap-2 text-sm">
-                            <Mail className="h-3 w-3 text-muted-foreground" />
-                            <span className="text-muted-foreground">{client.email}</span>
+                          <div className="flex items-center gap-2 text-xs sm:text-sm">
+                            <Mail className="h-3 w-3 text-muted-foreground flex-shrink-0" />
+                            <span className="text-muted-foreground truncate">{client.email}</span>
                           </div>
-                          <div className="flex items-center gap-2 text-sm">
-                            <Phone className="h-3 w-3 text-muted-foreground" />
+                          <div className="flex items-center gap-2 text-xs sm:text-sm">
+                            <Phone className="h-3 w-3 text-muted-foreground flex-shrink-0" />
                             <span className="text-muted-foreground">{client.phone}</span>
                           </div>
                         </div>
                       </TableCell>
                       <TableCell>
-                        <p className="text-sm">{client.plan}</p>
+                        <p className="text-xs sm:text-sm">{client.plan}</p>
                       </TableCell>
                       <TableCell>
-                        <p className="font-medium">${client.monthlyFee}</p>
+                        <p className="font-medium text-sm sm:text-base">${client.monthlyFee}</p>
                       </TableCell>
                       <TableCell>
-                        <p className="text-sm">{new Date(client.expirationDate).toLocaleDateString("es-ES")}</p>
+                        <p className="text-xs sm:text-sm">
+                          {new Date(client.expirationDate).toLocaleDateString("es-ES")}
+                        </p>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className={getClientStatusColor(client.status)}>
+                        <Badge variant="outline" className={`${getClientStatusColor(client.status)} text-xs`}>
                           {getClientStatusLabel(client.status)}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="sm" asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          asChild
+                          className="hover:scale-110 transition-transform duration-300"
+                        >
                           <Link href={`/admin/clients/${client.id}`}>
                             <Eye className="h-4 w-4" />
                           </Link>
@@ -151,6 +163,9 @@ export default function ClientsPage() {
                 )}
               </TableBody>
             </Table>
+          </div>
+          <div className="sm:hidden p-4 text-center text-xs text-muted-foreground border-t">
+            Desliza horizontalmente para ver más →
           </div>
         </CardContent>
       </Card>
