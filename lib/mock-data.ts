@@ -4,10 +4,15 @@ export type PaymentMethod = "cash" | "transfer" | "card" | "other"
 export type ActionType =
   | "client_created"
   | "client_updated"
+  | "client_deleted"
   | "payment_registered"
+  | "payment_deleted"
   | "service_renewed"
   | "service_suspended"
+  | "service_reactivated"
+  | "notification_sent"
   | "login"
+  | "logout"
 
 export interface Client {
   id: string
@@ -21,6 +26,7 @@ export interface Client {
   expirationDate: string
   status: ClientStatus
   notes?: string
+  avatar?: string
 }
 
 export interface Payment {
@@ -59,6 +65,7 @@ export const mockClients: Client[] = [
     expirationDate: "2025-07-15",
     status: "active",
     notes: "Cliente preferencial",
+    avatar: "/professional-man-avatar.png",
   },
   {
     id: "2",
@@ -72,6 +79,7 @@ export const mockClients: Client[] = [
     expirationDate: "2025-06-18",
     status: "expiring",
     notes: "Renovar antes del 18/06",
+    avatar: "/professional-woman-avatar.png",
   },
   {
     id: "3",
@@ -85,6 +93,7 @@ export const mockClients: Client[] = [
     expirationDate: "2025-05-28",
     status: "expired",
     notes: "Contactar urgente",
+    avatar: "/business-man-avatar.png",
   },
   {
     id: "4",
@@ -97,6 +106,7 @@ export const mockClients: Client[] = [
     installationDate: "2024-02-01",
     expirationDate: "2025-08-01",
     status: "active",
+    avatar: "/young-woman-avatar.png",
   },
   {
     id: "5",
@@ -110,6 +120,7 @@ export const mockClients: Client[] = [
     expirationDate: "2025-06-15",
     status: "expiring",
     notes: "Cliente corporativo",
+    avatar: "/executive-man-avatar.png",
   },
   {
     id: "6",
@@ -122,6 +133,7 @@ export const mockClients: Client[] = [
     installationDate: "2023-12-05",
     expirationDate: "2025-05-20",
     status: "expired",
+    avatar: "/mature-woman-avatar.png",
   },
 ]
 
@@ -249,18 +261,41 @@ export const mockActionHistory: ActionHistory[] = [
   },
   {
     id: "A009",
+    type: "logout",
+    description: "Cierre de sesión del sistema",
+    user: "admin@conexiontotal.com",
+    timestamp: "2025-06-10T17:00:00",
+  },
+  {
+    id: "A010",
     type: "login",
     description: "Inicio de sesión en el sistema",
     user: "admin@conexiontotal.com",
     timestamp: "2025-06-11T08:00:00",
   },
   {
-    id: "A010",
+    id: "A011",
     type: "client_updated",
     description: "Información actualizada: Patricia Silva",
     user: "admin@conexiontotal.com",
     timestamp: "2025-06-11T09:30:00",
     details: "Actualización de email de contacto",
+  },
+  {
+    id: "A012",
+    type: "notification_sent",
+    description: "Notificación enviada a María González",
+    user: "admin@conexiontotal.com",
+    timestamp: "2025-06-11T10:15:00",
+    details: "Recordatorio de renovación próxima",
+  },
+  {
+    id: "A013",
+    type: "service_reactivated",
+    description: "Servicio reactivado: Carlos Rodríguez",
+    user: "admin@conexiontotal.com",
+    timestamp: "2025-06-11T11:00:00",
+    details: "Pago recibido - Servicio restaurado",
   },
 ]
 
@@ -327,13 +362,23 @@ export function getActionTypeColor(type: ActionType): string {
       return "text-success bg-success/10 border-success/20"
     case "client_updated":
       return "text-primary bg-primary/10 border-primary/20"
+    case "client_deleted":
+      return "text-destructive bg-destructive/10 border-destructive/20"
     case "payment_registered":
       return "text-success bg-success/10 border-success/20"
+    case "payment_deleted":
+      return "text-destructive bg-destructive/10 border-destructive/20"
     case "service_renewed":
       return "text-success bg-success/10 border-success/20"
     case "service_suspended":
       return "text-destructive bg-destructive/10 border-destructive/20"
+    case "service_reactivated":
+      return "text-success bg-success/10 border-success/20"
+    case "notification_sent":
+      return "text-primary bg-primary/10 border-primary/20"
     case "login":
+      return "text-muted-foreground bg-muted border-border"
+    case "logout":
       return "text-muted-foreground bg-muted border-border"
   }
 }
@@ -344,13 +389,23 @@ export function getActionTypeLabel(type: ActionType): string {
       return "Cliente Creado"
     case "client_updated":
       return "Cliente Actualizado"
+    case "client_deleted":
+      return "Cliente Eliminado"
     case "payment_registered":
       return "Pago Registrado"
+    case "payment_deleted":
+      return "Pago Eliminado"
     case "service_renewed":
       return "Servicio Renovado"
     case "service_suspended":
       return "Servicio Suspendido"
+    case "service_reactivated":
+      return "Servicio Reactivado"
+    case "notification_sent":
+      return "Notificación Enviada"
     case "login":
       return "Inicio de Sesión"
+    case "logout":
+      return "Cierre de Sesión"
   }
 }

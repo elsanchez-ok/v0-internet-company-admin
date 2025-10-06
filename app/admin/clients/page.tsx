@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Empty } from "@/components/ui/empty"
 import { Search, UserPlus, Eye, Mail, Phone } from "lucide-react"
 import { mockClients, getClientStatusColor, getClientStatusLabel, type ClientStatus } from "@/lib/mock-data"
 
@@ -101,8 +102,20 @@ export default function ClientsPage() {
               <TableBody>
                 {filteredClients.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
-                      No se encontraron clientes
+                    <TableCell colSpan={7} className="p-0">
+                      <Empty
+                        icon={Search}
+                        title="No se encontraron clientes"
+                        description="Intenta ajustar los filtros de búsqueda o agrega un nuevo cliente"
+                        action={
+                          <Button asChild variant="outline">
+                            <Link href="/admin/clients/new">
+                              <UserPlus className="h-4 w-4 mr-2" />
+                              Agregar Cliente
+                            </Link>
+                          </Button>
+                        }
+                      />
                     </TableCell>
                   </TableRow>
                 ) : (
