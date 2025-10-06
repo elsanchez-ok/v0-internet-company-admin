@@ -33,7 +33,9 @@ export interface Payment {
   id: string
   clientId: string
   clientName: string
+  clientAvatar?: string
   amount: number
+  amountPaid?: number
   dueDate: string
   paidDate?: string
   status: PaymentStatus
@@ -143,7 +145,9 @@ export const mockPayments: Payment[] = [
     id: "P001",
     clientId: "1",
     clientName: "Juan Pérez",
+    clientAvatar: "/professional-man-avatar.png",
     amount: 45.99,
+    amountPaid: 45.99,
     dueDate: "2025-06-15",
     paidDate: "2025-06-14",
     status: "paid",
@@ -154,6 +158,7 @@ export const mockPayments: Payment[] = [
     id: "P002",
     clientId: "2",
     clientName: "María González",
+    clientAvatar: "/professional-woman-avatar.png",
     amount: 59.99,
     dueDate: "2025-06-18",
     status: "pending",
@@ -162,15 +167,20 @@ export const mockPayments: Payment[] = [
     id: "P003",
     clientId: "3",
     clientName: "Carlos Rodríguez",
+    clientAvatar: "/business-man-avatar.png",
     amount: 89.99,
+    amountPaid: 40.0,
     dueDate: "2025-05-28",
     status: "overdue",
+    notes: "Pago parcial recibido",
   },
   {
     id: "P004",
     clientId: "4",
     clientName: "Ana Martínez",
+    clientAvatar: "/young-woman-avatar.png",
     amount: 35.99,
+    amountPaid: 35.99,
     dueDate: "2025-06-01",
     paidDate: "2025-06-01",
     status: "paid",
@@ -180,6 +190,7 @@ export const mockPayments: Payment[] = [
     id: "P005",
     clientId: "5",
     clientName: "Luis Fernández",
+    clientAvatar: "/executive-man-avatar.png",
     amount: 119.99,
     dueDate: "2025-06-15",
     status: "pending",
@@ -188,9 +199,12 @@ export const mockPayments: Payment[] = [
     id: "P006",
     clientId: "6",
     clientName: "Patricia Silva",
+    clientAvatar: "/mature-woman-avatar.png",
     amount: 69.99,
+    amountPaid: 30.0,
     dueDate: "2025-05-20",
     status: "overdue",
+    notes: "Pago parcial - Falta $39.99",
   },
 ]
 
